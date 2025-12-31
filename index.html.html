@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Special Wishes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      color: #222;
+    }
+
+    .card {
+      width: 95%;
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      padding: 24px 20px 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before, .card::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(255, 192, 203, 0.4);
+      z-index: -1;
+    }
+
+    .card::before {
+      top: -80px;
+      left: -60px;
+    }
+
+    .card::after {
+      bottom: -80px;
+      right: -60px;
+    }
+
+    .small-label {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #ff4081;
+      margin-bottom: 6px;
+    }
+
+    .occasion {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .for-name {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: #444;
+    }
+
+    .message {
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .from-line {
+      font-size: 15px;
+      font-style: italic;
+      color: #666;
+      margin-bottom: 16px;
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .photo {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #fff;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+      margin: 8px auto 14px;
+      display: none; /* shown only if url param photo is set */
+    }
+
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .btn {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      background: #ff4081;
+      color: white;
+      transition: background 0.2s;
+    }
+
+    .btn.secondary {
+      background: #fff;
+      color: #ff4081;
+      border: 1px solid #ff4081;
+    }
+
+    .btn:hover {
+      background: #e7336e;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 18px 14px 14px;
+      }
+      .occasion {
+        font-size: 22px;
+      }
+      .message {
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="small-label" id="label">Special Wishes</div>
+    <div class="occasion" id="occasion">Happy Day</div>
+    <div class="for-name" id="toName">For Someone Special</div>
+
+    <img id="photo" class="photo" alt="Photo" />
+
+    <div class="message" id="message">
+      May your day be filled with joy, love and endless blessings.
+    </div>
+
+    <div class="from-line" id="fromName">With love, Someone who cares</div>
+
+    <div class="footer-note" id="footer">
+      Opened just for you 💌
+    </div>
+
+    <div class="controls">
+      <button class="btn secondary" onclick="toggleEdit()">Edit Text</button>
+      <button class="btn" onclick="copyLink()">Copy Share Link</button>
+    </div>
+  </div>
+
+  <script>
+    function getParams() {
+      const params = new URLSearchParams(window.location.search);
+      return {
+        label: params.get("label"),
+        occasion: params.get("occasion"),
+        to: params.get("to"),
+        msg: params.get("msg"),
+        from: params.get("from"),
+        footer: params.get("footer"),
+        photo: params.get("photo")
+      };
+    }
+
+    function applyParams() {
+      const p = getParams();
+      if (p.label)   document.getElementById("label").textContent   = p.label;
+      if (p.occasion)document.getElementById("occasion").textContent= p.occasion;
+      if (p.to)      document.getElementById("toName").textContent  = "For " + p.to;
+      if (p.msg)     document.getElementById("message").textContent = decodeURIComponent(p.msg);
+      if (p.from)    document.getElementById("fromName").textContent= "From " + p.from;
+      if (p.footer)  document.getElementById("footer").textContent  = p.footer;
+
+      if (p.photo) {
+        const img = document.getElementById("photo");
+        img.src = p.photo;
+        img.style.display = "block";
+      }
+    }
+
+    function toggleEdit() {
+      const label   = prompt("Top label:", document.getElementById("label").textContent) || "";
+      const occasion= prompt("Occasion:", document.getElementById("occasion").textContent) || "";
+      const to      = prompt("To (name):", document.getElementById("toName").textContent.replace(/^For /,"")) || "";
+      const msg     = prompt("Message:", document.getElementById("message").textContent) || "";
+      const from    = prompt("From (name):", document.getElementById("fromName").textContent.replace(/^From /,"")) || "";
+      const footer  = prompt("Footer note:", document.getElementById("footer").textContent) || "";
+      const photo   = prompt("Photo URL (leave blank for none):", "") || "";
+
+      const params = new URLSearchParams();
+      if (label)    params.set("label", label);
+      if (occasion) params.set("occasion", occasion);
+      if (to)       params.set("to", to);
+      if (msg)      params.set("msg", encodeURIComponent(msg));
+      if (from)     params.set("from", from);
+      if (footer)   params.set("footer", footer);
+      if (photo)    params.set("photo", photo);
+
+      const newUrl = window.location.pathname + "?" + params.toString();
+      window.history.replaceState({}, "", newUrl);
+      applyParams();
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText(window.location.href)
+        .then(() => alert("Link copied. Share it on WhatsApp, Facebook, etc."))
+        .catch(() => alert("Unable to copy. Copy manually from address bar."));
+    }
+
+    applyParams();
+  </script>
+</body>
+</html>
